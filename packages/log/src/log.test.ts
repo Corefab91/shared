@@ -235,23 +235,67 @@ describe('an error', () => {
 			'error.type': 'ENOENT'
 		});
 		expect(withCode).not.toHaveProperty('error');
-		expect(withCause).toMatchObject({ 'exception.type': 'TypeError', 'exception.message': 'turn' });
+		expect(withCause).toMatchObject({
+			'exception.type': 'TypeError',
+			'exception.message': 'turn: connect ENOENT /run/postgresql/.s.PGSQL.5432'
+		});
 		expect(withCause).not.toHaveProperty('error.type');
 		expect(withCause?.['exception.stacktrace']).toMatch(
 			/^TypeError: turn\n {4}at .*\n\[cause\] Error: connect ENOENT \/run\/postgresql\/\.s\.PGSQL\.5432\n {4}at /s
 		);
 	});
 
-	it('names the errors of an AggregateError in the stack, for they are its causes', () => {
-		log.error('Connecting failed', {
-			error: new AggregateError(
-				[new Error('connect ECONNREFUSED ::1'), new Error('connect ECONNREFUSED 127.0.0.1')],
-				''
-			)
-		});
-		const stack = String(parsedLines()[0]?.['exception.stacktrace']);
+	it('names the errors of an AggregateError in the message and the stack, for they are its causes', () => {
+		const refused = new AggregateError(
+			[new Error('connect ECONNREFUSED ::1'), new Error('connect ECONNREFUSED 127.0.0.1')],
+			''
+		);
+		log.error('Connecting failed', { error: refused });
+		log.error('Export failed', { error: new TypeError('fetch failed', { cause: refused }) });
+		log.error('Import failed', { error: new AggregateError([new Error('a'), 'b'], 'Two failed') });
+		const [connecting, fetching, importing] = parsedLines();
+		expect(connecting?.['exception.message']).toBe(
+			'connect ECONNREFUSED ::1; connect ECONNREFUSED 127.0.0.1'
+		);
+		expect(fetching?.['exception.message']).toBe(
+			'fetch failed: connect ECONNREFUSED ::1; connect ECONNREFUSED 127.0.0.1'
+		);
+		expect(importing?.['exception.message']).toBe('Two failed: a; b');
+		const stack = String(connecting?.['exception.stacktrace']);
 		expect(stack).toContain('[errors] Error: connect ECONNREFUSED ::1');
 		expect(stack).toContain('[errors] Error: connect ECONNREFUSED 127.0.0.1');
+	});
+
+	it('follows causes only down to the fourth level, also a chain that returns to itself', () => {
+		const looping = new Error('again');
+		looping.cause = looping;
+		log.error('Looping', { error: looping });
+		log.error('Silent', { error: new Error('', { cause: new Error('the reason') }) });
+		const [loop, silent] = parsedLines();
+		expect(loop?.['exception.message']).toBe('again: again: again: again: again');
+		expect(silent?.['exception.message']).toBe('the reason');
+	});
+
+	it('writes a cause or an aggregated entry that holds the error again, and an error as an attribute as its type and own message', () => {
+		const job: { error?: Error } = {};
+		job.error = new Error('Job failed', { cause: job });
+		const batch: unknown[] = [];
+		const failedBatch = new AggregateError([batch], 'Batch failed');
+		batch.push(failedBatch);
+		log.error('Job failed', { error: job.error });
+		log.error('Batch failed', { error: failedBatch });
+		log.warn('Retrying', { job });
+		const [jobLine, batchLine, retrying] = parsedLines();
+		expect(jobLine).toMatchObject({
+			msg: 'Job failed',
+			'exception.message': 'Job failed: {"error":"Error: Job failed"}'
+		});
+		expect(jobLine?.['exception.stacktrace']).toContain('[cause] {"error":"Error: Job failed"}');
+		expect(batchLine).toMatchObject({
+			msg: 'Batch failed',
+			'exception.message': 'Batch failed: ["AggregateError: Batch failed"]'
+		});
+		expect(retrying).toMatchObject({ job: '{"error":"Error: Job failed"}' });
 	});
 
 	it('names the type by the class where the name says nothing, and by the name otherwise', () => {

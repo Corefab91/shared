@@ -48,7 +48,7 @@ export interface LogOptions extends ServiceResource {
 	readonly output?: LogOutput;
 }
 
-/** Never throws: a line that cannot be written becomes a line that says why. */
+/** A line that cannot be built becomes a line that says why; one its output throws on goes to stderr. */
 export function createLog({
 	name,
 	version,

@@ -70,6 +70,24 @@ function attributeValue(name: string, value: unknown, masking: Masking): unknown
 		: sanitizedValue;
 }
 
+/**
+ * The message followed by those of the errors it aggregates and of its cause, as Go joins a wrapped
+ * error's: undici's `fetch failed` and Node's AggregateError from a connect to several addresses,
+ * whose own message is empty, keep their reason there. Each message is masked before they are joined,
+ * as in the stack.
+ */
+function reason(error: unknown, remainingDepth: number, masking: Masking): string {
+	if (!(error instanceof Error)) return sanitizedText(error, masking);
+	const ownMessage = masking.text(error.message);
+	if (remainingDepth === 0) return ownMessage;
+	const aggregatedErrors: unknown[] = error instanceof AggregateError ? error.errors : [];
+	const aggregated = aggregatedErrors
+		.map((aggregatedError) => reason(aggregatedError, remainingDepth - 1, masking))
+		.join('; ');
+	const cause = error.cause === undefined ? '' : reason(error.cause, remainingDepth - 1, masking);
+	return [ownMessage, aggregated, cause].filter((part) => part !== '').join(': ');
+}
+
 /** Each error's own text is masked before the chain is joined, so that a rule running to the end of its text keeps the causes after it. */
 function stack(error: unknown, remainingDepth: number, masking: Masking): string {
 	if (!(error instanceof Error)) return sanitizedText(error, masking);
@@ -100,7 +118,7 @@ export function exceptionAttributes(
 	const code = errorCode(error);
 	return {
 		'exception.type': exceptionType(error),
-		'exception.message': masking.text(error.message),
+		'exception.message': reason(error, MAX_DEPTH, masking),
 		'exception.stacktrace': stack(error, MAX_DEPTH, masking),
 		...(code === undefined ? {} : { 'error.type': code })
 	};

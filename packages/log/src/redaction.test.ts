@@ -154,7 +154,8 @@ describe('what a service masks beyond that', () => {
 			msg: 'Sent with [redacted]',
 			debugInfo: 'delivered using [redacted]',
 			tags: '["plain","[redacted]"]',
-			'exception.message': 'Failed query: select 1 where "id" = $1\nparams: [redacted]'
+			'exception.message':
+				'Failed query: select 1 where "id" = $1\nparams: [redacted]: refresh_token=[redacted] rejected'
 		});
 		expect(line?.['exception.stacktrace']).toMatch(
 			/^Error: Failed query: select 1 where "id" = \$1\nparams: \[redacted\]\n {4}at .*\n\[cause\] Error: refresh_token=\[redacted\] rejected\n {4}at /s

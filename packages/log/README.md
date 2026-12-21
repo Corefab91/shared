@@ -19,7 +19,9 @@ log.error('Payment failed', { 'order.id': 'o_1', error });
 ```
 
 - `msg` is the fixed name of the event; values go into attributes. `error` becomes
-  `exception.type`, `exception.message` and `exception.stacktrace`, with its causes.
+  `exception.type`, `exception.message` and `exception.stacktrace`, with its causes. The message
+  says why: it joins the messages of its causes and of the errors an `AggregateError` holds, as in
+  `fetch failed: connect ECONNREFUSED ::1:5432; connect ECONNREFUSED 127.0.0.1:5432`.
 - `inTrace(callback)` gives a request or a job its own `trace_id`, across awaits; outside of one,
   the process's applies.
 - Values under names such as `password` or `authorization` and the credentials in a URL are
@@ -33,4 +35,7 @@ log.error('Payment failed', { 'order.id': 'o_1', error });
   for esbuild's process shares stderr and makes it blocking. An output of its own,
   `(line, level, written) => …`, gets each line with its level and calls `written` once the line is
   out. `exitWhenWritten(log, code)` ends a process once its lines are out, or after 3 s.
-- The logger never throws: a line it cannot build becomes one at level `error` that says why.
+- A line the logger cannot build does not throw: it becomes one at level `error` that says why.
+- An output whose reader is gone ends the process, as Node does for any stream: its supervisor
+  starts it again with a fresh output. A process that carried on would run without its lines from
+  then on, its crash line included, and nothing would say so.
