@@ -1,0 +1,26 @@
+# Der Runner von Renovate in Corefab91/platform liest default.json stündlich für jedes Repo: ein Fehler
+# darin hält die Updates aller an. Der Validator läuft im Image, mit dem der Runner liest, und prüft
+# das Preset als Konfiguration eines Repos, wie der Runner es erbt (--no-global).
+# Image und Action hängen an ihrem Digest, denn ein Tag lässt sich verschieben; Renovate hebt sie.
+name: preset-gates
+on:
+  pull_request:
+    paths: &preset
+      - 'default.json'
+      - '.github/workflows/preset-*.yml'
+  push:
+    branches: [main]
+    paths: *preset
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker://ghcr.io/renovatebot/renovate:45.25.0@sha256:649f85f5fccae41ccccd27fba1338d118c645478ac70a02c9bf9326682ea8da9
+        with:
+          args: renovate-config-validator --strict --no-global default.json

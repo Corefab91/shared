@@ -1,0 +1,15 @@
+engineStrict: true
+# pnpm otherwise waits a minute for an answer from the registry.
+fetchTimeout: 30000
+
+# A release comes into the lockfile only once it is a week old, a transitive one too: most hijacked
+# releases are pulled by then.
+minimumReleaseAge: 10080
+
+# A version without the provenance an earlier release of the same package carried stops the
+# resolution: that is how a publisher's stolen token shows.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Published by hand after 6.13.0 had carried provenance. Dev only, under @types/node 22, which
+  # holds the package to what Node 22 has.
+  - undici-types@6.21.0

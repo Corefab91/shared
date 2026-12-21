@@ -1,0 +1,57 @@
+# Eine Version auf main, deren Gates grün sind, geht einmal auf npm: ein Commit, der `version` in
+# packages/log/package.json hebt, veröffentlicht sie; jeder andere findet sie dort und hört auf.
+# Trusted Publishing: npm nimmt das Release nur von diesem Workflow dieses Repos an, ohne Token, und
+# hängt seine Provenance an, an der das pnpm eines Nutzers (trustPolicy: no-downgrade) eine Version
+# abweist, die anders veröffentlicht wurde.
+# npm veröffentlicht den Tarball, den pnpm packte, ausserhalb des Checkouts: darin verweigert npm den
+# Dienst unter dem pnpm, das package.json nennt.
+name: log-publish
+on:
+  workflow_run:
+    workflows: [log-gates]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: log-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: packages/log
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/log/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm pack --out "$RUNNER_TEMP/package.tgz"
+      - name: Die Version veröffentlichen, wenn npm sie nicht hat
+        run: |
+          release="$(node -p 'const { name, version } = require("./package.json"); `${name}@${version}`')"
+          cd "$RUNNER_TEMP"
+          if npm view "$release" version > /dev/null 2>&1; then
+            echo "$release ist schon auf npm"
+          else
+            npm publish package.tgz --provenance --access public
+          fi

@@ -1,0 +1,60 @@
+# GitHubs eigene Runner: auf einem öffentlichen Repo kosten sie nichts, und nur von ihnen nimmt npm
+# ein Release mit Trusted Publishing an (log-publish.yml).
+# Jeder Node, auf dem die Dienste laufen: was auf einem durchgeht, kann auf einem andern fehlen.
+# Actions hängen an der vollen Commit-SHA, denn ein Tag lässt sich verschieben; die Version steht im
+# Kommentar, und Renovate hebt beide.
+name: log-gates
+on:
+  pull_request:
+    paths: &log
+      - 'packages/log/**'
+      - '.github/workflows/log-*.yml'
+  push:
+    branches: [main]
+    paths: *log
+
+# Läufe auf main nicht abbrechen: jeder grüne darf veröffentlichen.
+concurrency:
+  group: log-gates-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: packages/log
+
+jobs:
+  checks:
+    strategy:
+      matrix:
+        node: [22, 24, 26]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/log/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit signatures
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm test
+      - run: pnpm run build
+      - name: Das gepackte Paket lädt aus node_modules, ohne dass sonst etwas installiert ist
+        run: |
+          name="$(node -p 'require("./package.json").name')"
+          pnpm pack --out "$RUNNER_TEMP/package.tgz"
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install --ignore-scripts --no-audit --no-fund ../package.tgz
+          node --input-type=module -e '
+            const { createLog } = await import(process.argv[1]);
+            createLog({ name: "consumer", version: "1" }).info("Loaded");
+          ' "$name"
