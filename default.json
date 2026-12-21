@@ -17,6 +17,12 @@
 			"automerge": true
 		},
 		{
+			"description": "Der eigene Logger aus diesem Repo wartet die Woche nicht und kommt als eigener Pull Request: ein Fix soll am selben Tag in jedem Dienst stehen, ohne auf die Gruppe zu warten. Vor einem gekaperten Release schützt ihn seine Provenance, an der trustPolicy von pnpm im Repo eine Version abweist, die nicht aus dem Workflow dieses Repos kam; dort steht er dafür in minimumReleaseAgeExclude.",
+			"matchPackageNames": ["@corefab/log"],
+			"groupName": "Logger",
+			"minimumReleaseAge": null
+		},
+		{
 			"description": "prisma kommt in 7.x ohne Provenance (prisma/orm#30850), und trustPolicy von pnpm lässt eine Version erst durch, wenn sie im Repo in trustPolicyExclude steht: bis dahin steht dieser Pull Request rot, ohne die übrigen Updates aufzuhalten. CLI und Client wollen dieselbe Version.",
 			"matchPackageNames": ["prisma", "/^@prisma\\//"],
 			"groupName": "Prisma",
