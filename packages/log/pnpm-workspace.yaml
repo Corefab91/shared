@@ -3,7 +3,9 @@ engineStrict: true
 fetchTimeout: 30000
 
 # A release comes into the lockfile only once it is a week old, a transitive one too: most hijacked
-# releases are pulled by then.
+# releases are pulled by then. A fix for a known vulnerability doesn't wait: its exact version goes
+# into minimumReleaseAgeExclude, by Renovate or by hand, and by hand each younger package it brings
+# along.
 minimumReleaseAge: 10080
 
 # A version without the provenance an earlier release of the same package carried stops the

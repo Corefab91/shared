@@ -1,2 +1,4 @@
 pnpm-lock.yaml
+# Renovate and pnpm write it too; Renovate sets double quotes where a package has a scope.
+pnpm-workspace.yaml
 *.md

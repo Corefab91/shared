@@ -1,7 +1,8 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"description": [
-		"Was ohne Mensch landet, landet erst eine Woche nach dem Release, auch ein Fix für eine Lücke: die meisten gekaperten Releases sind dann zurückgezogen (Woodruff, «We should all be using dependency cooldowns»).",
+		"Was ohne Mensch landet, landet erst eine Woche nach dem Release: die meisten gekaperten Releases sind dann zurückgezogen (Woodruff, «We should all be using dependency cooldowns»).",
+		"Ein Fix für eine bekannte Lücke wartet nicht (Woodruff, «Cooldowns, redux»). Renovate lässt die Woche dafür von selbst weg, pnpm nicht: darum trägt Renovate die Version des Fixes in minimumReleaseAgeExclude ein. Bringt der Fix ein anderes Paket mit, das jünger ist als die Woche, bleibt der Pull Request rot, bis jemand es dort auch einträgt.",
 		"Ohne Branch Protection auf dem Free-Plan prüft Renovate selbst, dass jeder Check grün ist, und merged dann (platformAutomerge aus)."
 	],
 	"extends": ["config:recommended"],
@@ -55,8 +56,10 @@
 			"dependencyDashboardApproval": true
 		}
 	],
+	"toolSettings": {
+		"pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
+	},
 	"vulnerabilityAlerts": {
-		"minimumReleaseAge": "7 days",
 		"labels": ["security"]
 	}
 }
