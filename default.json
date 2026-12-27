@@ -32,6 +32,12 @@
 			]
 		},
 		{
+			"description": "ghcr.io nennt kein Datum eines Release, und ohne Datum endet die Woche nie. pnpm erscheint auf npm und als Image unter derselben Nummer: das Image nimmt Versionen und Daten von npm und kommt so zur selben Zeit wie pnpm im package.json. Einen Digest kennt npm nicht: ein FROM, das ihn nennt, bekommt keinen Pull Request.",
+			"matchDatasources": ["docker"],
+			"matchPackageNames": ["ghcr.io/pnpm/pnpm"],
+			"overrideDatasource": "custom.pnpm-image"
+		},
+		{
 			"description": "Einen Override setzt jemand mit Absicht, ob im package.json für npm oder in pnpm-workspace.yaml für pnpm; und hebt Renovate einen von npm, verliert dessen Lockfile sein Paket (mimir #136, 09.12.2026).",
 			"matchDepTypes": ["overrides", "pnpm-workspace.overrides"],
 			"enabled": false
@@ -56,6 +62,14 @@
 			"dependencyDashboardApproval": true
 		}
 	],
+	"customDatasources": {
+		"pnpm-image": {
+			"defaultRegistryUrlTemplate": "https://registry.npmjs.org/pnpm",
+			"transformTemplates": [
+				"{\"releases\": $keys(versions).($version := $; [\"\", \"-alpine\"].{\"version\": $version & $, \"releaseTimestamp\": $lookup($$.time, $version), \"isDeprecated\": $exists($lookup($$.versions, $version).deprecated)})}"
+			]
+		}
+	},
 	"toolSettings": {
 		"pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
 	},
