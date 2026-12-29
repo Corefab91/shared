@@ -58,6 +58,12 @@
 			"dependencyDashboardApproval": true
 		},
 		{
+			"description": "Prisma 8 ist ein anderes Werkzeug: `prisma migrate deploy`, mit dem die Apps ihre Datenbank migrieren, gibt es darin nicht mehr. Ein Major kommt mit dem Umbau der Migrationen, nicht als Update.",
+			"matchPackageNames": ["prisma", "/^@prisma\\//"],
+			"matchUpdateTypes": ["major"],
+			"dependencyDashboardApproval": true
+		},
+		{
 			"description": "Die Typen von Node folgen dem Major von Node, auf dem das Repo läuft: sie hebt, wer Node hebt.",
 			"matchPackageNames": ["@types/node"],
 			"matchUpdateTypes": ["major"],
