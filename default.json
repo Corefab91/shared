@@ -1,11 +1,11 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"description": [
-		"Was ohne Mensch landet, landet erst eine Woche nach dem Release: die meisten gekaperten Releases sind dann zurückgezogen (Woodruff, «We should all be using dependency cooldowns»).",
+		"Was ohne Mensch landet, landet erst eine Woche nach dem Release, ausser der neue Digest eines Image: die meisten gekaperten Releases sind dann zurückgezogen (Woodruff, «We should all be using dependency cooldowns»).",
 		"Ein Fix für eine bekannte Lücke wartet nicht (Woodruff, «Cooldowns, redux»). Renovate lässt die Woche dafür von selbst weg, pnpm nicht: darum trägt Renovate die Version des Fixes in minimumReleaseAgeExclude ein. Bringt der Fix ein anderes Paket mit, das jünger ist als die Woche, bleibt der Pull Request rot, bis jemand es dort auch einträgt.",
 		"Ohne Branch Protection auf dem Free-Plan prüft Renovate selbst, dass jeder Check grün ist, und merged dann (platformAutomerge aus)."
 	],
-	"extends": ["config:recommended"],
+	"extends": ["config:recommended", "docker:pinDigests"],
 	"minimumReleaseAge": "7 days",
 	"internalChecksFilter": "strict",
 	"constraints": {
@@ -27,6 +27,14 @@
 			"automerge": true
 		},
 		{
+			"description": "Ein neuer Digest eines Image wartet die Woche nicht: Docker Hub datiert ihn auf den letzten Push des Tags, und jeder Push finge sie neu an, auch vor einem Sicherheitsfix von Node. Er kommt als eigener Pull Request, damit kein anderes Update ihn aufhält. Das Image von Renovate behält die Woche, denn es läuft mit dem Schlüssel zu jedem Repo.",
+			"matchDatasources": ["docker"],
+			"matchPackageNames": ["!renovate/renovate"],
+			"matchUpdateTypes": ["digest", "pinDigest"],
+			"groupName": "Docker-Digests",
+			"minimumReleaseAge": null
+		},
+		{
 			"description": "Der eigene Logger aus diesem Repo wartet die Woche nicht und kommt als eigener Pull Request: ein Fix soll am selben Tag in jedem Dienst stehen, ohne auf die Gruppe zu warten. Vor einem gekaperten Release schützt ihn seine Provenance, an der trustPolicy von pnpm im Repo eine Version abweist, die nicht aus dem Workflow dieses Repos kam; dort steht er dafür in minimumReleaseAgeExclude.",
 			"matchPackageNames": ["@corefab/log"],
 			"groupName": "Logger",
@@ -41,9 +49,10 @@
 			]
 		},
 		{
-			"description": "ghcr.io nennt kein Datum eines Release, und ohne Datum endet die Woche nie. pnpm erscheint auf npm und als Image unter derselben Nummer: das Image nimmt Versionen und Daten von npm und kommt so zur selben Zeit wie pnpm im package.json. Einen Digest kennt npm nicht: ein FROM, das ihn nennt, bekommt keinen Pull Request.",
+			"description": "ghcr.io nennt kein Datum eines Release, und ohne Datum endet die Woche nie. pnpm erscheint auf npm und als Image unter derselben Nummer: das Image nimmt Versionen und Daten von npm und kommt so zur selben Zeit wie pnpm im package.json. Einen Digest kennt npm nicht: ein FROM, das ihn nennt oder bekommen soll, bekommt keinen Pull Request.",
 			"matchDatasources": ["docker"],
 			"matchPackageNames": ["ghcr.io/pnpm/pnpm"],
+			"pinDigests": false,
 			"overrideDatasource": "custom.pnpm-image"
 		},
 		{
