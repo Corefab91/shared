@@ -80,7 +80,7 @@
 		}
 	},
 	"toolSettings": {
-		"pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
+		"minimumReleaseAgeExcludeSecurityUpdates": true
 	},
 	"vulnerabilityAlerts": {
 		"labels": ["security"]
