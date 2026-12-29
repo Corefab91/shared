@@ -8,6 +8,15 @@
 	"extends": ["config:recommended"],
 	"minimumReleaseAge": "7 days",
 	"internalChecksFilter": "strict",
+	"constraints": {
+		"node": "26.15.1"
+	},
+	"renovate-config": {
+		"description": [
+			"Mit diesem Node führt Renovate pnpm aus, neben dem Token, der in jedes Repo des Owners schreibt. Ohne feste Fassung nähme es für jedes Lockfile die neuste, auch eine, die erst Stunden alt ist; so hebt es sie hier wie jede Abhängigkeit, nach der Woche."
+		],
+		"managerFilePatterns": ["/^default\\.json$/"]
+	},
 	"platformAutomerge": false,
 	"automergeType": "pr",
 	"automergeStrategy": "squash",
