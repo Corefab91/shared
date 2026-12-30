@@ -1,6 +1,7 @@
 # Der Runner von Renovate in Corefab91/platform liest default.json stündlich für jedes Repo: ein Fehler
-# darin hält die Updates aller an. Der Validator läuft im Image, mit dem der Runner liest, und prüft
-# das Preset als Konfiguration eines Repos, wie der Runner es erbt (--no-global).
+# darin hält die Updates aller an. Der Validator prüft das Preset als Konfiguration eines Repos, wie der
+# Runner es erbt (--no-global). Sein Image kann dem des Runners voraus sein, das nur einmal im Monat
+# kommt: einen Namen, den erst das neuere Renovate kennt, bekommt das Preset nach dem Runner.
 # Image und Action hängen an ihrem Digest, denn ein Tag lässt sich verschieben; Renovate hebt sie.
 # Das Image kommt von Docker Hub: für ghcr.io kennt Renovate kein Datum eines Release, und ohne Datum
 # endet die Woche nie.
