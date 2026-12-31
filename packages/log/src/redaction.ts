@@ -1,6 +1,8 @@
 /**
  * What a service masks beyond what every service masks: names of its domain and its own secrets.
- * A string stands for itself; a pattern masks what it matches, without regard to its flags g and y.
+ * Every service masks a value under a name such as `password`, `token` or `authorization`, and the
+ * credentials in a URL. A string stands for itself; a pattern masks what it matches, without regard
+ * to its flags g and y.
  */
 export interface Redaction {
 	/** A field under such a name is masked whatever its value, at any depth. */

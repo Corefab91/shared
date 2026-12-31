@@ -32,6 +32,9 @@ Criticality D (Cockburn), beim Preset und bei einem Paket aus je eigenem Grund.
 - Das Repo ist öffentlich: kein Secret; im Code eines Pakets, seinen Tests und Commits auch kein
   Hostname und kein Name eines Dienstes oder Geschäfts. Es bleibt, woran npm die Provenance prüft: die
   URL dieses Repos und der Scope im `package.json` des Pakets.
-- Ein Paket schreibt englisch, Code, Kommentare und README; alles andere deutsch mit Schweizer `ss`.
+- Ein Paket schreibt englisch, Code und Kommentare; alles andere deutsch mit Schweizer `ss`.
+- Was ein Dienst wissen muss, um ein Paket zu nutzen, steht als Doc Comment an dessen Export: so
+  reist es in `dist/*.d.ts` mit jeder Version zu jedem Dienst und steht nur einmal. Ein README hat
+  ein Paket darum nicht.
 - Gates: im Ordner des Pakets `pnpm run lint`, `pnpm run typecheck`, `pnpm test`; das Preset prüft
   `preset-gates.yml` mit dem Validator von Renovate.

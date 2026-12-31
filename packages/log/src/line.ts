@@ -9,7 +9,8 @@ export interface ServiceResource {
 
 /**
  * Below the smallest splitter on the way into the systemd journal: dockerd's copier (16 KiB) for a
- * container with a log driver, and journald (LineMax, 48K). A split line is no longer JSON.
+ * container with a log driver, and journald (LineMax, 48K). A split line is no longer JSON. A
+ * longer line is cut to it: the stack first, `msg` last.
  */
 export const LOG_LINE_MAX_BYTES = 16_000;
 

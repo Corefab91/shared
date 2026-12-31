@@ -6,7 +6,8 @@ export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 /**
  * `msg` is the fixed name of the event; IDs and values stand in attributes, under OpenTelemetry's
  * name where its semantic conventions have one (`http.request.method`, `url.path`). `error` takes
- * what was thrown and becomes `exception.type`, `exception.message` and `exception.stacktrace`.
+ * what was thrown and becomes `exception.type`, `exception.message` and `exception.stacktrace`; the
+ * message joins those of its causes.
  */
 export interface LogAttributes {
 	readonly error?: unknown;
@@ -32,7 +33,12 @@ export interface Log {
  */
 export type LogOutput = (line: string, level: LogLevel, written: () => void) => void;
 
-/** A Node stream as the output, such as `process.stdout`. */
+/**
+ * A Node stream as the output, such as `process.stdout`. A stream whose reader is gone ends the
+ * process, as Node does for any stream, and its supervisor starts it again with a fresh output: a
+ * process that carried on would run without its lines from then on, its crash line included, and
+ * nothing would say so.
+ */
 export const streamOutput =
 	(stream: { readonly write: (chunk: string, written: () => void) => unknown }): LogOutput =>
 	(line, _level, written) => {
